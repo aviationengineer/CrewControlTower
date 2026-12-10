@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Crew Reserve &amp; Fatigue-Risk Planner</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --navy:#071527;--navy2:#0b2340;--ink:#14243a;--mut:#5b6b80;--line:#dbe3ee;--bg:#eef2f8;--card:#fff;
+ --gold:#e8a51c;--gold2:#f5b93f;--blue:#1663b8;--teal:#0d9488;--red:#d64541;--green:#1d9d63;--amber:#e8a51c;
+ --radius:14px;--shadow:0 2px 10px rgba(10,35,70,.07);
+}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{min-height:36px;font:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0}
+p{margin:0}
+.mono{font-family:ui-monospace,"SF Mono",Consolas,monospace}
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:#050f1f;color:#e8eef7;display:flex;align-items:center;gap:14px;padding:10px 22px;flex-wrap:wrap}
+.topbar .brand{font-weight:700;letter-spacing:.14em;font-size:13px}
+.topbar .brand span{color:#8fa6c2;font-weight:500;border-left:1px solid #2a405f;padding-left:14px;margin-left:2px;letter-spacing:.22em;font-size:11px}
+.topbar .spacer{flex:1}
+.pill{border:1px solid #7a5c14;color:var(--gold2);border-radius:999px;padding:4px 12px;font-size:11px;letter-spacing:.12em;font-weight:600;background:rgba(232,165,28,.06);display:inline-flex;align-items:center;gap:7px;min-height:28px}
+.pill.live{border-color:#14532d;color:#4ade80}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+.pill button{background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;padding:0;min-height:20px}
+.pill .n{background:var(--gold);color:#1a1200;border-radius:999px;padding:0 7px;font-weight:800}
+/* ---------- ticker ---------- */
+.ticker{background:#0a1c33;color:#c7d5e8;display:flex;gap:16px;align-items:center;padding:8px 22px;font-size:13px;overflow:hidden;white-space:nowrap}
+.ticker .lab{color:var(--gold2);letter-spacing:.18em;font-size:11px;font-weight:700;flex:none}
+.ticker .lab::before{content:"●";color:var(--red);margin-right:8px;font-size:9px;vertical-align:2px}
+.ticker .view{overflow:hidden;flex:1;min-width:0}.ticker .track{display:flex;gap:44px;width:max-content;animation:tick 46s linear infinite;will-change:transform}
+.ticker:hover .track{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker .tag{border:1px solid #8a4a44;color:#f0a49e;border-radius:4px;padding:1px 7px;font-size:10px;letter-spacing:.1em;margin-right:10px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.ticker .track{animation:none}html{scroll-behavior:auto}}
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(1100px 520px at 78% -10%,#16406f 0%,transparent 60%),linear-gradient(160deg,#081a30 0%,#0a2547 55%,#0d2f57 100%);color:#eef3fa;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(120,160,210,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,210,.07) 1px,transparent 1px);background-size:56px 56px;pointer-events:none}
+.hero-in{position:relative;max-width:1560px;margin:0 auto;padding:42px 26px 46px;display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,.85fr) minmax(380px,1.15fr);gap:30px;align-items:center}
+.kicker{color:var(--gold2);letter-spacing:.24em;font-size:12px;font-weight:700;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:34px;height:2px;background:var(--gold)}
+.hero h1{font-size:clamp(32px,3.4vw,50px);line-height:1.14;font-weight:650;margin:18px 0 16px;letter-spacing:-.01em}
+.hero h1 b{font-weight:800}
+.hero .sub{color:#b9c9de;font-size:16px;line-height:1.55;max-width:34em}
+.hero-cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{border-radius:999px;padding:11px 22px;font-weight:650;font-size:14.5px;border:1px solid transparent;display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.btn-solid{background:#fff;color:#0b2340}
+.btn-solid .n{background:#0b2340;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.btn-ghost{background:transparent;color:#e8eef7;border-color:#4a6488}
+.hero-meta{margin-top:30px;color:#8fa6c2;letter-spacing:.16em;font-size:11.5px;font-weight:600;display:flex;gap:10px;flex-wrap:wrap}
+.hero-meta i{font-style:normal;color:#47617f}
+.donut-card{background:rgba(4,15,30,.72);border:1px solid #23405f;border-radius:16px;padding:16px 18px 12px}
+.donut-card .cap{color:#38d6c4;letter-spacing:.18em;font-size:11px;font-weight:700}
+.donut-wrap{display:flex;justify-content:center;padding:6px 0 2px}
+.legend{display:flex;gap:18px;justify-content:center;color:#a9bcd4;font-size:10.5px;letter-spacing:.14em;font-weight:600;padding:8px 0 4px;flex-wrap:wrap}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.deck{background:rgba(10,32,58,.66);border:1px solid #274a70;border-radius:16px;padding:16px}
+.deck-head{display:flex;align-items:center;gap:10px;color:#dbe7f5;letter-spacing:.16em;font-size:11.5px;font-weight:700;flex-wrap:wrap}
+.deck-head .dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
+.deck-head .ill{border:1px solid #7a5c14;color:var(--gold2);border-radius:5px;padding:2px 8px;font-size:10px}
+.deck-head .when{margin-left:auto;color:#8fa6c2;letter-spacing:.08em}
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.gauge{background:rgba(16,42,72,.75);border:1px solid #24466a;border-radius:12px;padding:10px 8px 12px;text-align:center}
+.gauge .val{font-size:21px;font-weight:750;margin-top:-10px}
+.gauge .lab{font-size:10px;letter-spacing:.13em;font-weight:700;color:#cfe0f2;margin-top:3px;line-height:1.35}
+.gauge .note{font-size:10.5px;color:#8fa6c2;margin-top:2px}
+.deck .foot{color:#93a9c4;font-size:11.5px;line-height:1.5;margin-top:14px;border-top:1px solid #23405f;padding-top:10px}
+/* ---------- layout ---------- */
+.layout{max-width:1560px;margin:0 auto;padding:22px 22px 40px;display:grid;grid-template-columns:238px minmax(0,1fr);gap:20px;align-items:start}
+aside{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 14px;position:sticky;top:64px}
+.side-h{font-size:10.5px;letter-spacing:.22em;font-weight:750;color:var(--blue);display:flex;align-items:center;gap:8px;margin:6px 4px 12px}
+.side-h::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
+.side-h:not(:first-child){margin-top:22px}
+.nav{display:flex;flex-direction:column;gap:2px;position:relative}
+.nav::before{content:"";position:absolute;left:17px;top:20px;bottom:20px;border-left:1.5px dotted #c3d2e4}
+.nav button{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:left;padding:8px 10px;border-radius:9px;font-size:14px;color:var(--ink);position:relative;z-index:1}
+.nav button .num{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid #b9c9de;background:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:650;color:var(--mut)}
+.nav button.on{background:linear-gradient(90deg,#0d4d8f,#1663b8);color:#fff;font-weight:650;box-shadow:0 4px 12px rgba(22,99,184,.3)}
+.nav button.on .num{background:var(--gold);border-color:var(--gold);color:#1a1200}
+.field{margin:0 2px 13px}
+.field label{display:block;font-size:10.5px;letter-spacing:.14em;font-weight:750;color:#33506f;margin-bottom:5px}
+.field select,.field input[type=number]{width:100%;border:1px solid #c3d2e4;border-radius:8px;padding:7px 9px;background:#fff;font-size:13.5px;color:var(--ink)}
+.field input[type=range]{width:100%;accent-color:var(--blue);min-height:28px}
+.range-row{display:flex;justify-content:space-between;font-size:11px;color:var(--mut)}
+.range-row b{color:var(--blue);font-size:12px}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 2px}
+.act-grid button{border:1px solid #c3d2e4;background:#fff;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink);padding:7px 4px}
+.act-grid button:hover{border-color:var(--blue);color:var(--blue)}
+.toast{margin:12px 2px 0;font-size:12.5px;color:var(--teal);min-height:18px;line-height:1.4}
+/* ---------- content ---------- */
+.context{font-size:13.5px;color:var(--mut);display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin:2px 2px 14px}
+.context b{color:var(--ink)}
+.chip{background:#fdf0d3;color:#9a6a08;border-radius:6px;padding:3px 10px;font-size:12px;font-weight:650}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;box-shadow:var(--shadow);padding:13px 15px}
+.kpi.red{border-top-color:var(--red)}
+.kpi .lab{font-size:10.5px;letter-spacing:.09em;font-weight:750;color:#47617f;line-height:1.4;min-height:29px}
+.kpi .val{font-size:29px;font-weight:780;margin:4px 0 3px;letter-spacing:-.01em}
+.kpi .note{font-size:12px;color:var(--mut)}
+.kpi .note .dn{color:var(--gold);font-weight:800}
+.kpi .note .up{color:var(--red);font-weight:800}
+.tab-head{margin:26px 2px 16px}
+.tab-head h2{font-size:24px;font-weight:750;color:#0d2c50}
+.tab-head p{color:var(--mut);margin-top:6px;line-height:1.55;max-width:78em;font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:18px}
+.card h3{font-size:16.5px;font-weight:720;color:#0d2c50;display:flex;align-items:center;gap:9px}
+.card h3::before{content:"";width:4px;height:17px;border-radius:2px;background:linear-gradient(var(--gold),var(--blue));flex:none}
+.card .desc{color:var(--mut);font-size:13px;margin:6px 0 14px 13px;line-height:1.5}
+.problem{background:linear-gradient(120deg,#0a2a4f,#11497f);color:#dce8f6;border:0}
+.problem h3{color:#fff}.problem h3::before{display:none}
+.problem p{line-height:1.6;font-size:14.5px;margin-top:10px}
+.problem ul{margin:12px 0 2px;padding-left:18px;line-height:1.65;font-size:14px}
+.problem li::marker{color:var(--gold2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid2>.card{margin-bottom:18px}
+.alerts{list-style:none;margin:0;padding:0}
+.alerts li{display:flex;gap:14px;padding:11px 2px;border-bottom:1px solid #e7edf5;font-size:14px;line-height:1.55;align-items:flex-start}
+.alerts li:last-child{border-bottom:0}
+.sev{flex:none;font-size:11px;font-weight:750;border-radius:999px;padding:3px 11px;margin-top:1px}
+.sev.action{background:#fde3e1;color:#b3271e}.sev.watch{background:#fdf0d3;color:#9a6a08}.sev.info{background:#d9f2ec;color:#0b6e5d}
+.chart-legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:2px 0 8px 13px}
+.chart-legend i{width:13px;height:13px;border-radius:3px;display:inline-block;margin-right:7px;vertical-align:-2px}
+.cost-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px;border-top:1px solid #e7edf5;padding-top:14px}
+.cost-stats .lab{font-size:10.5px;letter-spacing:.1em;font-weight:750;color:var(--mut)}
+.cost-stats .val{font-size:21px;font-weight:780;margin-top:3px}
+.cost-stats .val.good{color:var(--green)}
+.hbars{margin-top:16px}
+.hbars .cap{font-size:12.5px;color:var(--mut);margin-bottom:9px}
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:12px;align-items:center;font-size:12.5px;padding:3.5px 0}
+.hbar .track{background:#e8eef6;border-radius:5px;height:13px;overflow:hidden}
+.hbar .fill{height:100%;background:var(--blue);border-radius:5px}
+.hbar .amt{text-align:right;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10.5px;letter-spacing:.08em;color:#47617f;font-weight:750;padding:8px 9px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:8px 9px;border-bottom:1px solid #e9eff7;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.neg{color:var(--red);font-weight:700}.pos{color:var(--green);font-weight:700}
+.badge{font-size:11px;font-weight:750;border-radius:999px;padding:2.5px 10px}
+.badge.high{background:#fde3e1;color:#b3271e}.badge.med{background:#fdf0d3;color:#9a6a08}.badge.low{background:#dcf3e6;color:#12703f}
+.badge.over{background:#fde3e1;color:#b3271e}.badge.near{background:#fdf0d3;color:#9a6a08}.badge.ok{background:#e8eef6;color:#47617f}
+.heat-row{display:grid;grid-template-columns:150px repeat(14,1fr);gap:3px;align-items:center;margin-bottom:3px}
+.heat-row .rlab{font-size:12px;font-weight:650;color:#33506f;padding-right:6px}
+.heat-cell{height:30px;border-radius:5px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#fff}
+.heat-head .heat-cell{background:none;color:var(--mut);font-size:10px;height:auto;padding:2px 0}
+.inputs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.mini-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.mini-stat{background:#f4f8fc;border:1px solid #e2ebf5;border-radius:11px;padding:13px 15px}
+.mini-stat .lab{font-size:10.5px;letter-spacing:.09em;font-weight:750;color:#47617f;line-height:1.4}
+.mini-stat .val{font-size:24px;font-weight:780;margin-top:4px}
+.mini-stat .note{font-size:12px;color:var(--mut);margin-top:2px}
+.bar-row{display:grid;grid-template-columns:170px 1fr 90px;gap:12px;align-items:center;font-size:12.5px;padding:4px 0}
+.bar-row .track{background:#e8eef6;border-radius:5px;height:15px;position:relative;overflow:visible}
+.bar-row .fill{height:100%;border-radius:5px;background:var(--blue)}
+.bar-row .fill.red{background:var(--red)}.bar-row .fill.gold{background:var(--gold)}
+.bar-row .amt{text-align:right;color:var(--mut)}
+.stack{display:flex;height:15px;border-radius:5px;overflow:hidden;background:#e8eef6}
+.stack i{display:block;height:100%}
+.method-list{margin:0;padding-left:18px;line-height:1.75;font-size:14px}
+.method-list li::marker{color:var(--gold)}
+.steps{margin:0;padding-left:20px;line-height:1.75;font-size:14px}
+code{background:#eef3fa;border-radius:5px;padding:1px 6px;font-size:12px}
+footer{max-width:1560px;margin:0 auto;padding:0 26px 34px;color:var(--mut);font-size:12.5px;line-height:1.6}
+@media(max-width:1180px){
+ .hero-in{grid-template-columns:1fr 1fr}
+ .deck{grid-column:1/-1}
+ .kpis{grid-template-columns:repeat(3,1fr)}
+ .grid2{grid-template-columns:1fr}
+}
+@media(max-width:820px){
+ .layout{grid-template-columns:1fr;padding:16px 14px 32px}
+ aside{position:static}
+ .nav{flex-direction:row;flex-wrap:wrap}
+ .nav::before{display:none}
+ .nav button{flex:1 1 30%;justify-content:flex-start}
+ .hero-in{grid-template-columns:1fr;padding:30px 18px 34px}
+ .gauges{grid-template-columns:repeat(2,1fr)}
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .topbar{padding:10px 14px}.ticker{padding:8px 14px}
+ .heat-row{grid-template-columns:74px repeat(14,1fr);gap:2px}
+ .heat-cell{height:24px;font-size:8.5px;border-radius:3px}
+ .heat-row .rlab{font-size:10px}
+ .hbar{grid-template-columns:104px 1fr 54px}
+ .bar-row{grid-template-columns:112px 1fr 70px}
+ .cost-stats{grid-template-columns:repeat(2,1fr)}
+ .card{padding:16px 14px}
+ .table-wrap{overflow-x:auto}
+}
+@media print{aside,.topbar,.ticker,.hero-cta{display:none}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand">CREW RESERVE &amp; FATIGUE-RISK PLANNER <span>CREW PLANNING</span></div>
+ <div class="spacer"></div>
+ <span class="pill live"><span class="dot"></span>LIVE MODEL</span>
+ <span class="pill">DATA AS OF 04 DEC 2026</span>
+ <span class="pill">ILLUSTRATIVE DATA</span>
+ <span class="pill"><button id="actionsBtn" type="button">ACTIONS <span class="n" id="actionsN">3</span></button></span>
+</header>
+<div class="ticker" aria-label="Action feed">
+ <span class="lab">ACTION FEED</span>
+ <div class="view"><div class="track" id="tickerTrack"></div></div>
+</div>
+
+<section class="hero">
+ <div class="hero-in">
+  <div>
+   <div class="kicker">CREW PLANNING · RESERVES &amp; FATIGUE</div>
+   <h1>Reserves where the risk is, crew inside their limits, <b>fatigue flagged early</b></h1>
+   <p class="sub">Sizes standby crew for the next 14 days from absence and disruption risk, prices short and idle reserves, flags crew near duty limits and screens pairings for fatigue — for crew planners setting the reserve roster.</p>
+   <div class="hero-cta">
+    <button class="btn btn-solid" id="workActions" type="button">Work the actions <span class="n" id="workN">3</span></button>
+    <button class="btn btn-ghost" id="exploreBtn" type="button">Explore the analysis ↓</button>
+   </div>
+   <div class="hero-meta"><span>14-DAY HORIZON</span><i>·</i><span id="metaCells">168 BASE-RANK-DAYS</span><i>·</i><span id="metaCrew">60 CREW</span><i>·</i><span id="metaPair">40 PAIRINGS</span></div>
+  </div>
+  <div class="donut-card">
+   <div class="cap">● RESERVE COVER VS NEED · NEXT 7 DAYS</div>
+   <div class="donut-wrap" id="donut"></div>
+   <div class="legend"><span><i style="background:#1d9d63"></i>COVERED</span><span><i style="background:#e8a51c"></i>GAP ≤ 5%</span><span><i style="background:#d64541"></i>SHORT</span></div>
+  </div>
+  <div class="deck">
+   <div class="deck-head"><span class="dot"></span>CREW FLIGHT DECK <span class="ill">ILLUSTRATIVE</span><span class="when">04 DEC 2026 · 13:27</span></div>
+   <div class="gauges" id="gauges"></div>
+   <p class="foot">Coverage = chance planned reserves meet Poisson demand (duties × absence and call-out rates), averaged over base-rank-days. Fatigue score: a screening aid, not an FRMS.</p>
+  </div>
+ </div>
+</section>
+
+<div class="layout" id="workspace">
+ <aside aria-label="Flight plan and filters">
+  <div class="side-h">FLIGHT PLAN</div>
+  <nav class="nav" id="tabNav"></nav>
+  <div class="side-h">FILTERS &amp; LEVERS</div>
+  <div class="field"><label for="baseSel">CREW BASE</label><select id="baseSel"></select></div>
+  <div class="field"><label for="rankSel">RANK</label><select id="rankSel"></select></div>
+  <div class="field"><label for="targetRange">COVERAGE TARGET</label>
+   <input type="range" id="targetRange" min="80" max="99" step="1" value="95">
+   <div class="range-row"><span>0.8</span><b id="targetVal">95%</b><span>0.99</span></div></div>
+  <div class="field"><label for="spikeRange">SICKNESS SPIKE</label>
+   <input type="range" id="spikeRange" min="0" max="50" step="1" value="5">
+   <div class="range-row"><span>0</span><b id="spikeVal">5%</b><span>0.5</span></div></div>
+  <div class="side-h">DATA &amp; ACTIONS</div>
+  <div class="field"><label for="datasetSel">DATASET</label>
+   <select id="datasetSel">
+    <option value="reserve">Reserve demand (day × base × rank)</option>
+    <option value="crew">Crew hours (rolling windows)</option>
+    <option value="pairings">Pairings (fatigue screen)</option>
+   </select></div>
+  <div class="act-grid">
+   <button id="tplBtn" type="button">CSV template</button>
+   <button id="importBtn" type="button">Import CSV</button>
+   <button id="saveBtn" type="button">Save scenario</button>
+   <button id="loadBtn" type="button">Load scenario</button>
+   <button id="summaryBtn" type="button">Export summary</button>
+   <button id="resetBtn" type="button">Reset sample</button>
+  </div>
+  <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" hidden>
+  <p class="toast" id="toast" role="status"></p>
+ </aside>
+ <main>
+  <div class="context" id="context"></div>
+  <div class="kpis" id="kpis"></div>
+  <div id="panel"></div>
+ </main>
+</div>
+<footer>Illustrative sample data for a fictional carrier — not real airline numbers. Hour limits, costs and fatigue thresholds are planning assumptions: set them to your approved FTL scheme, FRM policy and finance rates before acting on any figure. The fatigue score is a screening aid, not a replacement for an approved FRMS or bio-mathematical model.</footer>
+<script>
+"use strict";
+/* ================= sample data ================= */
+var BASES=["DOH","MNL","BCN"];
+var RANKS=["Captain","First Officer","Senior Cabin","Cabin Crew"];
+var DAYS=[]; (function(){var names=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+ for(var i=0;i<14;i++)DAYS.push({label:names[i%7]+" "+String(7+i).padStart(2,"0"),short:names[i%7],date:(7+i)+" Dec",full:names[i%7]+" "+(7+i)+" Dec"});})();
+/* duties & combined absence+call-out rate per base-rank; planned reserves per day */
+var PLAN={
+ DOH:{duties:[55,60,45,350],rate:[.040,.042,.045,.080],planned:[5,4,5,39]},
+ MNL:{duties:[40,45,35,200],rate:[.035,.038,.040,.055],planned:[4,4,3,24]},
+ BCN:{duties:[20,18,18,60],rate:[.040,.043,.045,.060],planned:[2,2,2,6]}
+};
+function sampleReserve(){
+ var rows=[];
+ for(var d=0;d<14;d++)BASES.forEach(function(b){RANKS.forEach(function(r,ri){
+  var surge=1;
+  if(b==="DOH"&&r==="Cabin Crew"){ if(d===11)surge=1.75; else if(d===12)surge=1.62; else if(d===4)surge=1.18; else if(d===5)surge=1.12; }
+  if(d===11||d===12)surge*=1.03;
+  var wob=1+0.025*Math.sin(d*1.7+ri*2.1+b.length);
+  rows.push({day:d,base:b,rank:r,duties:Math.round(PLAN[b].duties[ri]*surge*wob),
+   absenceRate:+(PLAN[b].rate[ri]*0.72).toFixed(4),calloutRate:+(PLAN[b].rate[ri]*0.28).toFixed(4),
+   planned:PLAN[b].planned[ri]});
+ });});
+ return rows;
+}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function sampleCrew(){
+ var rnd=mulberry(20261204),crew=[],n=0;
+ var mix=[["DOH",26],["MNL",22],["BCN",12]];
+ mix.forEach(function(m){for(var i=0;i<m[1];i++){n++;
+  var ri=n%10<2?0:(n%10<4?1:(n%10<6?2:3));
+  var u=0.45+rnd()*0.42; /* utilisation of tightest limit */
+  crew.push({id:"C-"+(1000+n*7),base:m[0],rank:RANKS[ri],
+   flight28:+(u*88*(0.9+rnd()*0.2)).toFixed(1),duty7:+(u*46).toFixed(1),duty14:+(u*88).toFixed(1),
+   plannedFlight7:+(6+rnd()*9).toFixed(1),plannedDuty7:+(18+rnd()*20).toFixed(1)});
+ }});
+ /* a deliberate tail close to / over limits */
+ var tail=[[102,58,108,9,34],[101,55,106,8,32],[100.5,57,104,7,36],[97,52,102,8,30],[95,54,101,6,33],[93,50,102,7,29],[91,53,99,6,31],[90,49,98,5,28],[90,51,97,6,30],[88,48,96,5,27]];
+ tail.forEach(function(t,i){var c=crew[i*3];c.plannedFlight7=t[3];c.plannedDuty7=t[4];
+  c.flight28=+(((t[0]-t[3])/0.75)).toFixed(1);c.duty7=Math.max(0,t[2]-t[4]);c.duty14=t[2]-t[4]+18;});
+ crew[0].id="C-1042";
+ return crew;
+}
+function samplePairings(){
+ var rnd=mulberry(408),out=[];
+ for(var i=0;i<40;i++){
+  var b=BASES[i%3===2?2:(i%2?1:0)];
+  var hard=i<5,med=i>=5&&i<15;
+  out.push({id:"P-"+b+"-"+(400+i*3),base:b,
+   wocl:hard?+(0.7+rnd()*0.3).toFixed(1):med?+(0.5+rnd()*0.5).toFixed(1):+(rnd()*0.4).toFixed(1),
+   duty:hard?+(11.6+rnd()*1.2).toFixed(1):med?+(10.4+rnd()*1.0).toFixed(1):+(6.5+rnd()*3).toFixed(1),
+   sectors:hard?4:(med?3+(i%2):1+(i%3)),
+   rest:hard?+(10.6+rnd()*1.2).toFixed(1):med?+(11.2+rnd()*1.0).toFixed(1):+(13+rnd()*6).toFixed(1),
+   earlies:hard?3:(med?2:(i%2)),tz:hard?3:med?2+(i%3):i%2});
+ }
+ out[0]={id:"P-DOH-408",base:"DOH",wocl:1.3,duty:12.8,sectors:4,rest:11,earlies:3,tz:5};
+ return out;
+}
+var state={
+ tab:"overview",base:"All",rank:"All",target:0.95,spike:0.05,
+ reserve:sampleReserve(),crew:sampleCrew(),pairings:samplePairings(),
+ costs:{"Captain":{day:950,uncovered:22000},"First Officer":{day:720,uncovered:16000},"Senior Cabin":{day:540,uncovered:10000},"Cabin Crew":{day:460,uncovered:9000}},
+ limits:{flight28:100,duty7:60,duty14:110,duty28:190,extraDuty:10,extraFlight:6},
+ fatigue:{high:7,med:4,woclPts:1.6,longDuty:11,longDutyPts:2,sectors:4,sectorPts:1.5,rest:12,restPts:1.5,earlies:3,earlyPts:1.5,tz:4,tzPts:1}
+};
+/* ================= maths ================= */
+function poisPmf(k,lam){if(lam<=0)return k===0?1:0;var p=Math.exp(-lam);for(var i=1;i<=k;i++)p*=lam/i;return p;}
+function poisCdf(k,lam){if(k<0)return 0;var s=0;for(var i=0;i<=k;i++)s+=poisPmf(i,lam);return Math.min(1,s);}
+function poisQuantile(q,lam){var r=0;while(poisCdf(r,lam)<q&&r<400)r++;return r;}
+function expUncovered(r,lam){var s=lam-r;for(var k=0;k<=r;k++)s+=(r-k)*poisPmf(k,lam);return Math.max(0,s);}
+function fmt$(v){var a=Math.abs(v);if(a>=1e6)return "$"+(v/1e6).toFixed(1).replace(/\.0$/,"")+"m";if(a>=1000)return "$"+Math.round(v/1000)+"K";return "$"+Math.round(v);}
+function fmtPct(v,d){return (v*100).toFixed(d===undefined?1:d)+"%";}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function inScope(base,rank){return (state.base==="All"||state.base===base)&&(state.rank==="All"||state.rank===rank);}
+function enrich(row){
+ var lam=row.duties*(row.absenceRate+row.calloutRate)*(1+state.spike);
+ var need=poisQuantile(state.target,lam);
+ var c=state.costs[row.rank]||{day:500,uncovered:9000};
+ var best=0,bestCost=Infinity;
+ for(var r=0;r<=need+25;r++){var cost=r*c.day+expUncovered(r,lam)*c.uncovered;if(cost<bestCost){bestCost=cost;best=r;}}
+ return {day:row.day,base:row.base,rank:row.rank,duties:row.duties,lam:lam,planned:row.planned,
+  cover:poisCdf(row.planned,lam),need:need,optimal:best,
+  uncovered:expUncovered(row.planned,lam),uncoveredNeed:expUncovered(need,lam),uncoveredOpt:expUncovered(best,lam),
+  costPlanned:row.planned*c.day+expUncovered(row.planned,lam)*c.uncovered,
+  costNeed:need*c.day+expUncovered(need,lam)*c.uncovered,
+  costOpt:bestCost,dayCost:c.day,uncCost:c.uncovered};
+}
+function cells(){return state.reserve.filter(function(r){return inScope(r.base,r.rank);}).map(enrich);}
+function crewProj(c){
+ var L=state.limits;
+ var f28=0.75*c.flight28+c.plannedFlight7;
+ var d7=c.plannedDuty7, d14=c.duty7+c.plannedDuty7;
+ var d28=c.duty14+0.5*Math.max(0,c.duty14-c.duty7)+c.plannedDuty7;
+ var uses=[["Flight 28 d",f28,L.flight28],["Duty 7 d",d7,L.duty7],["Duty 14 d",d14,L.duty14],["Duty 28 d",d28,L.duty28]];
+ var bind=uses.reduce(function(a,u){return u[1]/u[2]>a[1]/a[2]?u:a;});
+ var canExtra=(f28+L.extraFlight<=L.flight28)&&(d7+L.extraDuty<=L.duty7)&&(d14+L.extraDuty<=L.duty14)&&(d28+L.extraDuty<=L.duty28);
+ return {id:c.id,base:c.base,rank:c.rank,f28:f28,d7:d7,d14:d14,d28:d28,uses:uses,
+  bindName:bind[0],bindPct:bind[1]/bind[2],canExtra:canExtra};
+}
+function crewList(){return state.crew.filter(function(c){return inScope(c.base,c.rank);}).map(crewProj);}
+function fatigueScore(p){
+ var F=state.fatigue,parts=[];
+ if(p.wocl>0)parts.push(["WOCL "+p.wocl+" h",p.wocl*F.woclPts,"#d64541"]);
+ if(p.duty>=F.longDuty)parts.push(["duty "+p.duty+" h",F.longDutyPts,"#e8a51c"]);
+ if(p.sectors>=F.sectors)parts.push([p.sectors+" sectors",F.sectorPts,"#1663b8"]);
+ if(p.rest<F.rest)parts.push(["rest "+p.rest+" h",F.restPts,"#0d9488"]);
+ if(p.earlies>=F.earlies)parts.push([p.earlies+" earlies in a row",F.earlyPts,"#7c5cbf"]);
+ if(p.tz>=F.tz)parts.push(["TZ shift "+p.tz+" h",F.tzPts,"#5b6b80"]);
+ var score=parts.reduce(function(s,x){return s+x[1];},0);
+ return {p:p,parts:parts,score:score,band:score>=F.high?"High":score>=F.med?"Medium":"Low"};
+}
+function pairingList(){return state.pairings.filter(function(p){return state.base==="All"||p.base===state.base;}).map(fatigueScore).sort(function(a,b){return b.score-a.score;});}
+function summary(){
+ var cs=cells(),crew=crewList(),pairs=pairingList();
+ var s={cells:cs,crew:crew,pairs:pairs};
+ s.avgCover=cs.length?cs.reduce(function(a,c){return a+c.cover;},0)/cs.length:0;
+ s.under=cs.filter(function(c){return c.cover<state.target;}).length;
+ s.shortDays=cs.reduce(function(a,c){return a+Math.max(0,c.need-c.planned);},0);
+ s.excessDays=cs.reduce(function(a,c){return a+Math.max(0,c.planned-c.need);},0);
+ s.excessCost=cs.reduce(function(a,c){return a+Math.max(0,c.planned-c.need)*c.dayCost;},0);
+ s.shortCost=cs.reduce(function(a,c){return a+Math.max(0,c.need-c.planned)*c.dayCost;},0);
+ s.uncovered=cs.reduce(function(a,c){return a+c.uncovered;},0);
+ s.uncoveredCost=cs.reduce(function(a,c){return a+c.uncovered*c.uncCost;},0);
+ s.plannedDays=cs.reduce(function(a,c){return a+c.planned;},0);
+ s.needDays=cs.reduce(function(a,c){return a+c.need;},0);
+ s.optDays=cs.reduce(function(a,c){return a+c.optimal;},0);
+ s.costPlanned=cs.reduce(function(a,c){return a+c.costPlanned;},0);
+ s.costNeed=cs.reduce(function(a,c){return a+c.costNeed;},0);
+ s.costOpt=cs.reduce(function(a,c){return a+c.costOpt;},0);
+ s.reservePay=cs.reduce(function(a,c){return a+c.planned*c.dayCost;},0);
+ s.reservePayNeed=cs.reduce(function(a,c){return a+c.need*c.dayCost;},0);
+ s.reservePayOpt=cs.reduce(function(a,c){return a+c.optimal*c.dayCost;},0);
+ s.uncoveredNeed=cs.reduce(function(a,c){return a+c.uncoveredNeed;},0);
+ s.worst=cs.slice().sort(function(a,b){return a.cover-b.cover;})[0];
+ s.over=crew.filter(function(c){return c.bindPct>=1;}).length;
+ s.near=crew.filter(function(c){return c.bindPct>=0.9;}).length;
+ s.pool=crew.filter(function(c){return c.canExtra;}).length;
+ s.high=pairs.filter(function(p){return p.band==="High";}).length;
+ s.med=pairs.filter(function(p){return p.band==="Medium";}).length;
+ s.actions=(s.worst&&s.worst.cover<state.target?1:0)+(s.under>0?1:0)+(s.over>0?1:0);
+ return s;
+}
+/* ================= rendering helpers ================= */
+function $(id){return document.getElementById(id);}
+function gaugeSvg(frac,color){
+ var f=Math.max(0,Math.min(1,frac)),r=42,cx=55,cy=52;
+ function pt(a){return [cx+r*Math.cos(a),cy-r*Math.sin(a)];}
+ var a0=Math.PI,a1=Math.PI*(1-f),s=pt(a0),e=pt(a1),bg=pt(0);
+ var needleA=Math.PI*(1-f),nx=cx+30*Math.cos(needleA),ny=cy-30*Math.sin(needleA);
+ var ticks="";for(var i=0;i<=10;i++){var a=Math.PI*(1-i/10),p1=[cx+(r-7)*Math.cos(a),cy-(r-7)*Math.sin(a)],p2=[cx+(r-2)*Math.cos(a),cy-(r-2)*Math.sin(a)];
+  ticks+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="#3d5c80" stroke-width="1.4"/>';}
+ return '<svg viewBox="0 0 110 62" width="118" height="66" aria-hidden="true">'
+ +'<path d="M '+s[0]+' '+s[1]+' A '+r+' '+r+' 0 0 1 '+bg[0]+' '+bg[1]+'" fill="none" stroke="#2a4a6e" stroke-width="8" stroke-linecap="round"/>'
+ +(f>0.005?'<path d="M '+s[0]+' '+s[1]+' A '+r+' '+r+' 0 0 1 '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="'+color+'" stroke-width="8" stroke-linecap="round"/>':"")
+ +ticks+'<line x1="'+cx+'" y1="'+cy+'" x2="'+nx.toFixed(1)+'" y2="'+ny.toFixed(1)+'" stroke="#e8eef7" stroke-width="2.4" stroke-linecap="round"/>'
+ +'<circle cx="'+cx+'" cy="'+cy+'" r="4" fill="#e8eef7"/></svg>';
+}
+function donutSvg(s){
+ var days=[];
+ for(var d=0;d<7;d++){var cs=s.cells.filter(function(c){return c.day===d;});
+  days.push(cs.length?cs.reduce(function(a,c){return a+c.cover;},0)/cs.length:1);}
+ var cx=150,cy=150,R=118,r=66,out='<svg viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Reserve cover by day, next 7 days">';
+ days.forEach(function(cov,i){
+  var a0=-Math.PI/2+i*(2*Math.PI/7)+0.035,a1=-Math.PI/2+(i+1)*(2*Math.PI/7)-0.035;
+  function P(rad,a){return (cx+rad*Math.cos(a)).toFixed(1)+" "+(cy+rad*Math.sin(a)).toFixed(1);}
+  var col=cov>=state.target?"#1d9d63":(cov>=state.target-0.05?"#c99a2e":"#c14b4b");
+  out+='<path d="M '+P(R,a0)+' A '+R+' '+R+' 0 0 1 '+P(R,a1)+' L '+P(r,a1)+' A '+r+' '+r+' 0 0 0 '+P(r,a0)+' Z" fill="'+col+'" stroke="#081a30" stroke-width="2"><title>'+DAYS[i].full+": "+fmtPct(cov)+" cover</title></path>";
+  var mid=(a0+a1)/2,lx=cx+(R+16)*Math.cos(mid),ly=cy+(R+16)*Math.sin(mid);
+  out+='<text x="'+lx.toFixed(0)+'" y="'+ly.toFixed(0)+'" fill="#c7d5e8" font-size="10" font-weight="700" text-anchor="middle">'+DAYS[i].short.toUpperCase()+"</text>";
+ });
+ var avg=days.reduce(function(a,x){return a+x;},0)/7;
+ out+='<text x="'+cx+'" y="'+(cy-2)+'" fill="#fff" font-size="27" font-weight="800" text-anchor="middle">'+fmtPct(avg)+'</text>'
+ +'<text x="'+cx+'" y="'+(cy+18)+'" fill="#38d6c4" font-size="9.5" font-weight="700" letter-spacing="2" text-anchor="middle">7-DAY COVER</text></svg>';
+ return out;
+}
+function barChart(groups,series,maxY,yFmt){
+ var W=1060,H=330,padL=64,padB=42,padT=16,iw=W-padL-16,ih=H-padB-padT;
+ var gw=iw/groups.length,bw=Math.min(30,(gw-18)/series.length);
+ var out='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" style="display:block">';
+ for(var g=0;g<=4;g++){var y=padT+ih-(ih*g/4),v=maxY*g/4;
+  out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-16)+'" y2="'+y+'" stroke="#e3eaf3"/><text x="'+(padL-9)+'" y="'+(y+4)+'" font-size="12" fill="#5b6b80" text-anchor="end">'+yFmt(v)+"</text>";}
+ groups.forEach(function(gr,gi){
+  var x0=padL+gi*gw+(gw-bw*series.length)/2;
+  series.forEach(function(sr,si){var v=gr.values[si],h=ih*Math.min(1,v/maxY),x=x0+si*bw,y=padT+ih-h;
+   out+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-2.5)+'" height="'+h.toFixed(1)+'" rx="3" fill="'+sr.color+'"><title>'+esc(gr.label)+" · "+esc(sr.label)+": "+yFmt(v)+"</title></rect>";});
+  out+='<text x="'+(padL+gi*gw+gw/2)+'" y="'+(H-14)+'" font-size="12.5" fill="#47617f" text-anchor="middle">'+esc(gr.label)+"</text>";
+ });
+ return out+"</svg>";
+}
+function stackedCost(s){
+ var groups=[
+  {label:"Planned (rule of thumb)",pay:s.reservePay,unc:s.costPlanned-s.reservePay},
+  {label:"At "+fmtPct(state.target,0)+" target",pay:s.reservePayNeed,unc:s.costNeed-s.reservePayNeed},
+  {label:"Cost-optimal",pay:s.reservePayOpt,unc:s.costOpt-s.reservePayOpt}];
+ var maxY=Math.max.apply(null,groups.map(function(g){return g.pay+g.unc;}))*1.12;
+ var W=560,H=310,padL=58,padB=40,padT=14,iw=W-padL-14,ih=H-padB-padT,gw=iw/3,bw=74;
+ var out='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" style="display:block">';
+ for(var g=0;g<=4;g++){var y=padT+ih-ih*g/4;
+  out+='<line x1="'+padL+'" y1="'+y+'" x2="'+(W-14)+'" y2="'+y+'" stroke="#e3eaf3"/><text x="'+(padL-8)+'" y="'+(y+4)+'" font-size="11.5" fill="#5b6b80" text-anchor="end">'+fmt$(maxY*g/4)+"</text>";}
+ groups.forEach(function(gr,i){var x=padL+i*gw+(gw-bw)/2,hp=ih*gr.pay/maxY,hu=ih*gr.unc/maxY;
+  out+='<rect x="'+x+'" y="'+(padT+ih-hp)+'" width="'+bw+'" height="'+hp+'" rx="3" fill="#e8a51c"><title>Reserve pay '+fmt$(gr.pay)+'</title></rect>'
+  +'<rect x="'+x+'" y="'+(padT+ih-hp-hu)+'" width="'+bw+'" height="'+hu+'" rx="3" fill="#1663b8"><title>Expected uncovered cost '+fmt$(gr.unc)+'</title></rect>'
+  +'<text x="'+(x+bw/2)+'" y="'+(H-13)+'" font-size="12" fill="#47617f" text-anchor="middle">'+esc(gr.label)+"</text>";});
+ return out+"</svg>";
+}
+function alerts(s){
+ var out=[],w=s.worst;
+ if(w&&w.cover<state.target)out.push(["action","<b>"+esc(w.base)+" "+esc(w.rank)+"</b> on "+DAYS[w.day].full+": "+w.planned+" planned reserves cover demand with only "+fmtPct(w.cover)+" probability (expected demand "+w.lam.toFixed(1)+"). Add "+(w.need-w.planned)+" reserves to reach "+fmtPct(state.target,0)+" — the gap would otherwise cost about "+fmt$(w.uncovered*w.uncCost)+"."]);
+ if(s.under>0)out.push(["action",s.under+" of "+s.cells.length+" base-rank-days are below the "+fmtPct(state.target,0)+" target. Adding "+s.shortDays+" reserve days ("+fmt$(s.shortCost)+") cuts expected uncovered positions from "+s.uncovered.toFixed(1)+" to "+s.uncoveredNeed.toFixed(1)+"."]);
+ if(s.over>0){var worstCrew=s.crew.slice().sort(function(a,b){return b.bindPct-a.bindPct;})[0];
+  out.push(["action",s.over+" crew are projected at or over a limit next week (worst "+esc(worstCrew.id)+" at "+fmtPct(worstCrew.bindPct,0)+" of "+esc(worstCrew.bindName)+"). Re-plan their next 7 days before the roster is published."]);}
+ var byBase={};s.cells.forEach(function(c){byBase[c.base]=byBase[c.base]||{excess:0,cost:0};var e=Math.max(0,c.planned-c.need);byBase[c.base].excess+=e;byBase[c.base].cost+=e*c.dayCost;});
+ var fatBase=Object.keys(byBase).sort(function(a,b){return byBase[b].excess-byBase[a].excess;})[0];
+ if(fatBase&&byBase[fatBase].excess>10)out.push(["watch",esc(fatBase)+" carries "+byBase[fatBase].excess+" reserve days above the "+fmtPct(state.target,0)+" need ("+fmt$(byBase[fatBase].cost)+"). Release them to lines, training or leave instead of idle standby."]);
+ if(s.high>0){var top=s.pairs[0];
+  out.push(["watch",s.high+" pairings screen High for fatigue (top "+esc(top.p.id)+", "+top.score.toFixed(1)+" pts: "+top.parts.map(function(x){return esc(x[0]);}).join(" · ")+"). Review them with the fatigue-risk team before publication."]);}
+ if(s.crew.length&&s.pool<s.crew.length)out.push(["watch",(s.crew.length-s.pool)+" of "+s.crew.length+" crew cannot take one extra "+state.limits.extraDuty+" h duty without passing a limit, so the disruption-recovery pool is "+s.pool+" crew."]);
+ out.push(["info","Cost-optimal reserves ("+s.optDays+" days) would cost "+fmt$(s.costOpt)+" in total vs "+fmt$(s.costPlanned)+" for the rule-of-thumb plan — a saving of "+fmt$(s.costPlanned-s.costOpt)+" over 14 days."]);
+ return out;
+}
+function renderChrome(s){
+ $("actionsN").textContent=s.actions;$("workN").textContent=s.actions;
+ $("metaCells").textContent=s.cells.length+" BASE-RANK-DAYS";
+ $("metaCrew").textContent=s.crew.length+" CREW";$("metaPair").textContent=s.pairs.length+" PAIRINGS";
+ var items=alerts(s).slice(0,3).map(function(a){return '<span><span class="tag">'+a[0].toUpperCase()+"</span>"+a[1].replace(/<[^>]+>/g,"")+"</span>";}).join("");
+ $("tickerTrack").innerHTML=items+items;
+ $("donut").innerHTML=donutSvg(s);
+ var idlePct=s.plannedDays?s.excessDays/s.plannedDays:0;
+ var uncPct=(s.plannedDays+s.uncovered)?s.uncovered/(s.plannedDays+s.uncovered):0;
+ var gauges=[
+  [s.avgCover,"#e8a51c",fmtPct(s.avgCover),"RESERVE COVERAGE","target "+fmtPct(state.target,0)+" · 14 days"],
+  [Math.min(1,s.shortDays/200),"#e0655f",s.shortDays+" d","RESERVE DAYS SHORT",(s.needDays?fmtPct(s.shortDays/s.needDays):"0%")+" of need · "+fmt$(s.shortCost)],
+  [Math.min(1,uncPct*4),"#e0655f",fmtPct(uncPct),"DEMAND UNCOVERED",s.uncovered.toFixed(1)+" positions · "+fmt$(s.uncoveredCost)],
+  [Math.min(1,idlePct*3),"#e8a51c",fmtPct(idlePct),"IDLE RESERVE DAYS",s.excessDays+" d · "+fmt$(s.excessCost)+" idle"],
+  [s.pairs.length?s.high/s.pairs.length:0,"#e0655f",s.pairs.length?fmtPct(s.high/s.pairs.length):"—","HIGH-FATIGUE SHARE",s.high+" of "+s.pairs.length+" · "+s.med+" medium"],
+  [s.crew.length?s.pool/s.crew.length:0,"#e8a51c",s.pool+" / "+s.crew.length,"RECOVERY POOL",s.over+" over · "+Math.max(0,s.near-s.over)+" near a limit"]];
+ $("gauges").innerHTML=gauges.map(function(g){
+  return '<div class="gauge">'+gaugeSvg(g[0],g[1])+'<div class="val">'+g[2]+'</div><div class="lab">'+g[3]+'</div><div class="note">'+g[4]+"</div></div>";}).join("");
+ $("context").innerHTML="<span>Base: <b>"+(state.base==="All"?"All bases":esc(state.base))+"</b></span><span>Rank: <b>"+(state.rank==="All"?"All ranks":esc(state.rank))+"</b></span><span>Coverage target: <b>"+fmtPct(state.target,0)+"</b></span><span>Sickness spike: <b>+"+fmtPct(state.spike,0)+'</b></span><span class="chip">Illustrative sample data</span>';
+ var kpis=[
+  ["AVG PROBABILITY RESERVES COVER DEMAND",fmtPct(s.avgCover),'<span class="dn">▼</span> target '+fmtPct(state.target,0)+" · "+s.cells.length+" base-rank-days",""],
+  ["BASE-RANK-DAYS UNDER TARGET",s.under,'<span class="dn">▼</span> of '+s.cells.length+" · short "+s.shortDays+" reserve days",""],
+  ["EXCESS RESERVE DAYS & COST",fmt$(s.excessCost),'<span class="up">▲</span> '+s.excessDays+" days above the "+fmtPct(state.target,0)+" need","red"],
+  ["EXPECTED UNCOVERED POSITIONS (14 D)",s.uncovered.toFixed(1),'<span class="up">▲</span> ≈ '+fmt$(s.uncoveredCost)+" delay & cancellation cost","red"],
+  ["CREW WITHIN 10% OF A LIMIT",s.near,'<span class="up">▲</span> '+s.over+" at/over a limit · "+(s.crew.length-s.pool)+" out of recovery pool",""],
+  ["HIGH-FATIGUE PAIRINGS",s.high,'<span class="up">▲</span> of '+s.pairs.length+" screened · "+s.med+" medium",""]];
+ $("kpis").innerHTML=kpis.map(function(k){return '<div class="kpi '+k[3]+'"><div class="lab">'+k[0]+'</div><div class="val">'+k[1]+'</div><div class="note">'+k[2]+"</div></div>";}).join("");
+}
+var TABS=[["overview","Overview"],["reserve","Reserve sizing"],["heat","Coverage heat map"],["headroom","Crew hours headroom"],["fatigue","Fatigue hotspots"],["method","Data & method"]];
+function renderNav(){
+ $("tabNav").innerHTML=TABS.map(function(t,i){
+  return '<button type="button" data-tab="'+t[0]+'" class="'+(state.tab===t[0]?"on":"")+'" aria-current="'+(state.tab===t[0])+'"><span class="num">'+(i+1)+"</span>"+t[1]+"</button>";}).join("");
+ Array.prototype.forEach.call($("tabNav").querySelectorAll("button"),function(b){
+  b.addEventListener("click",function(){state.tab=b.getAttribute("data-tab");render();});});
+}
+function tabHead(title,desc){return '<div class="tab-head"><h2>'+title+"</h2><p>"+desc+"</p></div>";}
+/* ================= tabs ================= */
+function viewOverview(s){
+ var byBase={};s.cells.forEach(function(c){byBase[c.base]=byBase[c.base]||{unc:0,cost:0};byBase[c.base].unc+=c.uncovered;byBase[c.base].cost+=c.uncovered*c.uncCost;});
+ var maxCost=Math.max.apply(null,Object.keys(byBase).map(function(b){return byBase[b].cost;}).concat([1]));
+ var hbars=Object.keys(byBase).sort(function(a,b){return byBase[b].cost-byBase[a].cost;}).map(function(b){
+  return '<div class="hbar"><span>'+esc(b)+" · "+byBase[b].unc.toFixed(1)+' positions</span><div class="track"><div class="fill" style="width:'+(100*byBase[b].cost/maxCost).toFixed(1)+'%"></div></div><span class="amt">'+fmt$(byBase[b].cost)+"</span></div>";}).join("");
+ var groups=DAYS.map(function(d,i){var cs=s.cells.filter(function(c){return c.day===i;});
+  return {label:d.label,values:[cs.reduce(function(a,c){return a+c.planned;},0),cs.reduce(function(a,c){return a+c.need;},0),cs.reduce(function(a,c){return a+c.optimal;},0)]};});
+ var maxY=Math.ceil(Math.max.apply(null,groups.map(function(g){return Math.max.apply(null,g.values);}))/50)*50;
+ return tabHead("Overview","Are the next 14 days protected? Reserve coverage, the cost of getting it wrong in either direction, crew close to their hour limits and pairings that need a fatigue review — for the base, rank and assumptions selected on the left.")
+ +'<section class="card problem"><h3>The problem this tool solves</h3>'
+ +"<p>Reserve (standby) crew are usually sized with a rule of thumb — a fixed % of lines. Too few reserves and a sickness spike or a disruption turns into delays and cancellations; too many and you pay for idle crew. When things go wrong, crew who are close to their cumulative duty or flight-time limits cannot be used, which kills recovery options, and fatigue risk quietly builds up in certain pairings. Crew cost is the largest part of every delay minute.</p>"
+ +"<ul><li><b>Reserve sizing:</b> turns scheduled duties, absence and call-out rates into the probability that planned reserves cover demand, and the number you need for a target.</li>"
+ +"<li><b>Cost trade-off:</b> finds the cost-optimal reserve level by weighing a reserve day against the cost of an uncovered position.</li>"
+ +"<li><b>Hours headroom:</b> projects each crew member's rolling hours one week ahead and flags who drops out of the recovery pool.</li>"
+ +"<li><b>Fatigue screen:</b> scores every pairing with transparent points (night window, long duty, sectors, short rest, early starts, time-zone shift).</li></ul></section>"
+ +'<div class="grid2"><section class="card"><h3>Alerts &amp; next steps</h3><p class="desc">Ordered by urgency — each one is tied to a number you can check in the tabs.</p><ul class="alerts">'
+ +alerts(s).map(function(a){return '<li><span class="sev '+a[0]+'">'+a[0].charAt(0).toUpperCase()+a[0].slice(1)+"</span><span>"+a[1]+"</span></li>";}).join("")
+ +'</ul></section><section class="card"><h3>14-day cost: rule of thumb vs risk-based</h3><p class="desc">Reserve pay plus the expected cost of uncovered positions (delay, cancellation, hotel, compensation).</p>'
+ +'<div class="chart-legend"><span><i style="background:#e8a51c"></i>Reserve pay</span><span><i style="background:#1663b8"></i>Expected cost of uncovered positions</span></div>'
+ +stackedCost(s)
+ +'<div class="cost-stats"><div><div class="lab">PLANNED TOTAL</div><div class="val">'+fmt$(s.costPlanned)+'</div></div>'
+ +'<div><div class="lab">AT TARGET</div><div class="val">'+fmt$(s.costNeed)+'</div></div>'
+ +'<div><div class="lab">COST-OPTIMAL</div><div class="val">'+fmt$(s.costOpt)+'</div></div>'
+ +'<div><div class="lab">SAVING VS PLAN</div><div class="val good">'+fmt$(s.costPlanned-s.costOpt)+'</div></div></div>'
+ +'<div class="hbars"><div class="cap">Expected cost of uncovered positions on the current plan, by base</div>'+hbars+"</div></section></div>"
+ +'<section class="card"><h3>Planned vs recommended reserves by day</h3><p class="desc">Gold = reserves on the plan; teal = needed for the coverage target; blue = cost-optimal. Gold below teal means exposed.</p>'
+ +'<div class="chart-legend"><span><i style="background:#e8a51c"></i>Planned reserves</span><span><i style="background:#0d9488"></i>Needed for '+fmtPct(state.target,0)+' coverage</span><span><i style="background:#1663b8"></i>Cost-optimal</span></div>'
+ +barChart(groups,[{label:"Planned",color:"#e8a51c"},{label:"Needed",color:"#0d9488"},{label:"Cost-optimal",color:"#1663b8"}],maxY,function(v){return Math.round(v);})
+ +"</section>";
+}
+function viewReserve(s){
+ var gap={};s.cells.forEach(function(c){var k=c.base+" "+c.rank;gap[k]=(gap[k]||0)+(c.planned-c.need);});
+ var keys=Object.keys(gap).sort(function(a,b){return gap[a]-gap[b];});
+ var maxAbs=Math.max.apply(null,keys.map(function(k){return Math.abs(gap[k]);}).concat([1]));
+ var gapRows=keys.map(function(k){var v=gap[k];
+  return '<div class="bar-row"><span>'+esc(k)+'</span><div class="track"><div class="fill '+(v<0?"red":"")+'" style="width:'+(100*Math.abs(v)/maxAbs).toFixed(1)+'%;'+(v<0?"margin-left:auto;":"")+'background:'+(v<0?"#d64541":"#9db4cc")+'"></div></div><span class="amt '+(v<0?"neg":"pos")+'">'+(v>0?"+":"")+v+" d</span></div>";}).join("");
+ var byBase={};s.cells.forEach(function(c){byBase[c.base]=byBase[c.base]||{short:0,excess:0,cost:0,cover:0,n:0};
+  var b=byBase[c.base];b.short+=Math.max(0,c.need-c.planned);b.excess+=Math.max(0,c.planned-c.need);b.cost+=Math.max(0,c.planned-c.need)*c.dayCost;b.cover+=c.cover;b.n++;});
+ var baseRows=Object.keys(byBase).map(function(b){var x=byBase[b];
+  return "<tr><td><b>"+b+'</b></td><td class="num">'+fmtPct(x.cover/x.n)+'</td><td class="num neg">'+x.short+'</td><td class="num">'+x.excess+'</td><td class="num">'+fmt$(x.cost)+"</td></tr>";}).join("");
+ var costInputs=RANKS.map(function(r){
+  return '<div class="field"><label>'+r.toUpperCase()+' · RESERVE DAY $</label><input type="number" min="0" step="10" data-cost="'+r+':day" value="'+state.costs[r].day+'"></div>'
+  +'<div class="field"><label>'+r.toUpperCase()+' · UNCOVERED $</label><input type="number" min="0" step="500" data-cost="'+r+':uncovered" value="'+state.costs[r].uncovered+'"></div>';}).join("");
+ var rows=s.cells.slice().sort(function(a,b){return a.day-b.day||a.base.localeCompare(b.base);}).map(function(c){
+  var g=c.planned-c.need;
+  return "<tr><td>"+DAYS[c.day].label+"</td><td>"+c.base+"</td><td>"+esc(c.rank)+'</td><td class="num">'+c.duties+'</td><td class="num">'+c.lam.toFixed(1)+'</td><td class="num">'+c.planned+'</td><td class="num">'+fmtPct(c.cover)+'</td><td class="num">'+c.need+'</td><td class="num">'+c.optimal+'</td><td class="num '+(g<0?"neg":g>0?"pos":"")+'">'+(g>0?"+":"")+g+'</td><td class="num">'+c.uncovered.toFixed(2)+'</td><td class="num">'+fmt$(c.costPlanned-c.costOpt)+"</td></tr>";}).join("");
+ return tabHead("Reserve sizing","Reserve demand each day is treated as a Poisson count with mean λ = duties × (absence + disruption call-out) × (1 + sickness spike). From that we read the chance the planned reserves are enough, the reserves needed for your coverage target and the cost-optimal level.")
+ +'<section class="card"><h3>Reserve plan in numbers</h3><p class="desc">Totals over the 14 days for the current base and rank selection.</p><div class="mini-stats">'
+ +'<div class="mini-stat"><div class="lab">PLANNED RESERVE DAYS</div><div class="val">'+s.plannedDays+'</div><div class="note">pay '+fmt$(s.reservePay)+'</div></div>'
+ +'<div class="mini-stat"><div class="lab">NEEDED FOR '+fmtPct(state.target,0)+'</div><div class="val">'+s.needDays+'</div><div class="note">short '+s.shortDays+" · excess "+s.excessDays+'</div></div>'
+ +'<div class="mini-stat"><div class="lab">COST-OPTIMAL DAYS</div><div class="val">'+s.optDays+'</div><div class="note">total cost '+fmt$(s.costOpt)+'</div></div>'
+ +'<div class="mini-stat"><div class="lab">EXPECTED UNCOVERED</div><div class="val">'+s.uncovered.toFixed(1)+'</div><div class="note">'+fmt$(s.uncoveredCost)+" at current plan</div></div>"
+ +"</div></section>"
+ +'<div class="grid2"><section class="card"><h3>Reserve gap by base &amp; rank (14 days)</h3><p class="desc">Planned minus needed reserve days for the target: red bars = exposure, grey bars = idle cost.</p>'+gapRows+"</section>"
+ +'<section class="card"><h3>By base</h3><p class="desc">Days short and in excess of the target need, and what the excess costs.</p><div class="table-wrap"><table><thead><tr><th>Base</th><th class="num">Avg cover</th><th class="num">Days short</th><th class="num">Days excess</th><th class="num">Excess cost</th></tr></thead><tbody>'+baseRows+"</tbody></table></div></section></div>"
+ +'<section class="card"><h3>What-if: cost assumptions</h3><p class="desc">Change a cost and the cost-optimal reserve level and every saving update at once (illustrative — set to your own rates).</p><div class="inputs-grid">'+costInputs+"</div></section>"
+ +'<section class="card"><h3>Reserve requirement by day, base and rank</h3><p class="desc">P(cover) = chance the planned reserves meet demand. Gap = planned − recommended (negative = short). Cost vs optimal = extra total cost of the plan over the cost-optimal level.</p>'
+ +'<div class="table-wrap"><table><thead><tr><th>Day</th><th>Base</th><th>Rank</th><th class="num">Duties</th><th class="num">λ demand</th><th class="num">Planned</th><th class="num">P(cover)</th><th class="num">Needed</th><th class="num">Optimal</th><th class="num">Gap</th><th class="num">Exp. uncovered</th><th class="num">Cost vs optimal</th></tr></thead><tbody>'+rows+"</tbody></table></div></section>";
+}
+function heatColor(cov){
+ if(cov>=state.target)return "#1d9d63";
+ if(cov>=state.target-0.05)return "#c99a2e";
+ if(cov>=0.75)return "#d97c2e";
+ if(cov>=0.5)return "#d64541";
+ return "#a51f1f";
+}
+function viewHeat(s){
+ var rows={};s.cells.forEach(function(c){var k=c.base+" · "+c.rank;rows[k]=rows[k]||{};rows[k][c.day]=c;});
+ var head='<div class="heat-row heat-head"><span class="rlab"></span>'+DAYS.map(function(d){return '<span class="heat-cell">'+d.label.replace(" ","<br>")+"</span>";}).join("")+"</div>";
+ var body=Object.keys(rows).map(function(k){
+  return '<div class="heat-row"><span class="rlab">'+esc(k)+"</span>"+DAYS.map(function(d,i){var c=rows[k][i];
+   return c?'<span class="heat-cell" style="background:'+heatColor(c.cover)+'" title="'+esc(k)+" "+d.full+": "+fmtPct(c.cover)+" cover, planned "+c.planned+", needed "+c.need+'">'+Math.round(c.cover*100)+"</span>":'<span class="heat-cell" style="background:#e8eef6"></span>';}).join("")+"</div>";}).join("");
+ var worst=s.cells.slice().sort(function(a,b){return a.cover-b.cover;}).slice(0,10).map(function(c){
+  return "<tr><td>"+DAYS[c.day].full+"</td><td>"+c.base+"</td><td>"+esc(c.rank)+'</td><td class="num">'+fmtPct(c.cover)+'</td><td class="num">'+c.planned+'</td><td class="num">'+c.need+'</td><td class="num neg">+'+Math.max(0,c.need-c.planned)+'</td><td class="num">'+fmt$(c.uncovered*c.uncCost)+"</td></tr>";}).join("");
+ var groups=DAYS.map(function(d,i){var cs=s.cells.filter(function(c){return c.day===i;});
+  var avg=cs.length?cs.reduce(function(a,c){return a+c.cover;},0)/cs.length:0;
+  var min=cs.length?Math.min.apply(null,cs.map(function(c){return c.cover;})):0;
+  return {label:d.label,values:[Math.round(avg*100),Math.round(min*100),Math.round(state.target*100)]};});
+ return tabHead("Coverage heat map","Each cell is the probability that the planned reserves cover reserve demand for that base, rank and day. Green meets the target; amber to red falls short.")
+ +'<section class="card"><h3>Probability planned reserves cover demand (%)</h3><p class="desc">Read across a row to see weekly patterns, down a column to see which bases and ranks are exposed on the same day.</p>'+head+body
+ +'<div class="legend" style="color:var(--mut);justify-content:flex-start;margin-top:10px"><span><i style="background:#1d9d63"></i>MEETS TARGET</span><span><i style="background:#c99a2e"></i>WITHIN 5 PTS</span><span><i style="background:#d97c2e"></i>75%+</span><span><i style="background:#d64541"></i>50%+</span><span><i style="background:#a51f1f"></i>BELOW 50%</span></div></section>'
+ +'<section class="card"><h3>Worst cells to fix first</h3><p class="desc">Lowest coverage first; “Add” is the number of extra reserves to reach the target.</p>'
+ +'<div class="table-wrap"><table><thead><tr><th>Day</th><th>Base</th><th>Rank</th><th class="num">P(cover)</th><th class="num">Planned</th><th class="num">Needed</th><th class="num">Add</th><th class="num">Expected gap cost</th></tr></thead><tbody>'+worst+"</tbody></table></div></section>"
+ +'<section class="card"><h3>Coverage probability by day (%)</h3><p class="desc">Average and weakest base-rank coverage each day against the coverage target.</p>'
+ +'<div class="chart-legend"><span><i style="background:#0d9488"></i>Average cover</span><span><i style="background:#d64541"></i>Weakest cell</span><span><i style="background:#9db4cc"></i>Target</span></div>'
+ +barChart(groups,[{label:"Average",color:"#0d9488"},{label:"Weakest",color:"#d64541"},{label:"Target",color:"#9db4cc"}],100,function(v){return Math.round(v);})
+ +"</section>";
+}
+function viewHeadroom(s){
+ var L=state.limits;
+ var limInputs=[["flight28","FLIGHT 28 D LIMIT (H)"],["duty7","DUTY 7 D LIMIT (H)"],["duty14","DUTY 14 D LIMIT (H)"],["duty28","DUTY 28 D LIMIT (H)"],["extraDuty","EXTRA DUTY TEST (H)"],["extraFlight","EXTRA FLIGHT IN DUTY (H)"]].map(function(x){
+  return '<div class="field"><label>'+x[1]+'</label><input type="number" min="1" step="1" data-limit="'+x[0]+'" value="'+L[x[0]]+'"></div>';}).join("");
+ var groups={};s.crew.forEach(function(c){var k=c.base+" "+c.rank;groups[k]=groups[k]||{over:0,near:0,stuck:0,n:0};
+  var g=groups[k];g.n++;if(c.bindPct>=1)g.over++;else if(c.bindPct>=0.9)g.near++;else if(!c.canExtra)g.stuck++;});
+ var maxN=Math.max.apply(null,Object.keys(groups).map(function(k){return groups[k].n;}).concat([1]));
+ var groupRows=Object.keys(groups).map(function(k){var g=groups[k],out=g.over+g.near+g.stuck;
+  return '<div class="bar-row"><span>'+esc(k)+'</span><div class="stack"><i style="width:'+(100*g.over/maxN)+'%;background:#d64541"></i><i style="width:'+(100*g.near/maxN)+'%;background:#e8a51c"></i><i style="width:'+(100*g.stuck/maxN)+'%;background:#9db4cc"></i></div><span class="amt">'+out+" / "+g.n+" out</span></div>";}).join("");
+ var sorted=s.crew.slice().sort(function(a,b){return b.bindPct-a.bindPct;});
+ var closest=sorted.slice(0,12).map(function(c){
+  var col=c.bindPct>=1?"red":c.bindPct>=0.9?"gold":"";
+  return '<div class="bar-row"><span>'+esc(c.id)+" · "+esc(c.base)+'</span><div class="track"><div class="fill '+col+'" style="width:'+Math.min(100,c.bindPct*100).toFixed(1)+'%"></div></div><span class="amt">'+fmtPct(c.bindPct,0)+" "+esc(c.bindName)+"</span></div>";}).join("");
+ var rows=sorted.map(function(c){
+  var badge=c.bindPct>=1?'<span class="badge over">At / over</span>':c.bindPct>=0.9?'<span class="badge near">Within 10%</span>':c.canExtra?'<span class="badge ok">In pool</span>':'<span class="badge near">No headroom</span>';
+  return "<tr><td><b>"+esc(c.id)+"</b></td><td>"+c.base+"</td><td>"+esc(c.rank)+'</td><td class="num">'+c.f28.toFixed(1)+'</td><td class="num">'+c.d7.toFixed(1)+'</td><td class="num">'+c.d14.toFixed(1)+'</td><td class="num">'+c.d28.toFixed(1)+'</td><td>'+esc(c.bindName)+'</td><td class="num">'+fmtPct(c.bindPct,0)+"</td><td>"+badge+"</td></tr>";}).join("");
+ return tabHead("Crew hours headroom","Rolling flight and duty hours projected to the end of next week: hours still inside each window plus the planned next 7 days. Crew at ≥ 90% of a limit are flagged; anyone who could not take one extra duty drops out of the disruption-recovery pool.")
+ +'<section class="card"><h3>Limits and recovery test</h3><p class="desc">Illustrative — set to your approved FTL scheme. Every flag and count below updates when you change a limit.</p><div class="inputs-grid">'+limInputs+"</div></section>"
+ +'<section class="card"><h3>Headroom at a glance</h3><p class="desc">Counts for the current base and rank selection.</p><div class="mini-stats">'
+ +'<div class="mini-stat"><div class="lab">CREW IN SCOPE</div><div class="val">'+s.crew.length+'</div><div class="note">projected to end of next week</div></div>'
+ +'<div class="mini-stat"><div class="lab">AT / OVER A LIMIT</div><div class="val" style="color:var(--red)">'+s.over+'</div><div class="note">re-plan before publication</div></div>'
+ +'<div class="mini-stat"><div class="lab">WITHIN 10% OF A LIMIT</div><div class="val">'+s.near+'</div><div class="note">includes those at/over</div></div>'
+ +'<div class="mini-stat"><div class="lab">RECOVERY POOL</div><div class="val">'+s.pool+'</div><div class="note">can absorb one extra '+L.extraDuty+' h duty</div></div>'
+ +"</div></section>"
+ +'<div class="grid2"><section class="card"><h3>Crew out of the recovery pool by base &amp; rank</h3><p class="desc">Red = at or over a limit; gold = within 10% of a limit; grey = below 90% but cannot absorb one extra duty.</p>'+groupRows+"</section>"
+ +'<section class="card"><h3>Closest to a limit</h3><p class="desc">Highest projected use of any limit; the bar end at 100% is the limit itself.</p>'+closest+"</section></div>"
+ +'<section class="card"><h3>Crew projection detail</h3><p class="desc">Projected hours and % of each limit at the end of next week; the binding limit is the one closest to its cap.</p>'
+ +'<div class="table-wrap"><table><thead><tr><th>Crew</th><th>Base</th><th>Rank</th><th class="num">Flight 28 d</th><th class="num">Duty 7 d</th><th class="num">Duty 14 d</th><th class="num">Duty 28 d</th><th>Binding limit</th><th class="num">% of limit</th><th>Status</th></tr></thead><tbody>'+rows+"</tbody></table></div></section>";
+}
+function viewFatigue(s){
+ var F=state.fatigue;
+ var inputs=[["high","HIGH BAND ≥ (PTS)","0.5"],["med","MEDIUM BAND ≥ (PTS)","0.5"],["woclPts","POINTS PER WOCL HOUR","0.1"],["longDuty","LONG DUTY ≥ (H)","0.5"],["longDutyPts","LONG DUTY POINTS","0.5"],["sectors","SECTORS ≥","1"],["sectorPts","SECTOR POINTS","0.5"],["rest","SHORT REST < (H)","0.5"],["restPts","SHORT REST POINTS","0.5"],["earlies","EARLIES IN A ROW ≥","1"],["earlyPts","EARLY POINTS","0.5"],["tz","TZ SHIFT ≥ (H)","1"],["tzPts","TZ POINTS","0.5"]].map(function(x){
+  return '<div class="field"><label>'+x[1]+'</label><input type="number" min="0" step="'+x[2]+'" data-fatigue="'+x[0]+'" value="'+F[x[0]]+'"></div>';}).join("");
+ var maxScore=Math.max.apply(null,s.pairs.map(function(p){return p.score;}).concat([F.high,1]));
+ var top=s.pairs.slice(0,12).map(function(x){
+  var segs=x.parts.map(function(pt){return '<i style="width:'+(100*pt[1]/maxScore).toFixed(1)+'%;background:'+pt[2]+'" title="'+esc(pt[0])+": "+pt[1].toFixed(1)+' pts"></i>';}).join("");
+  return '<div class="bar-row"><span>'+esc(x.p.id)+'</span><div class="stack">'+segs+'</div><span class="amt">'+x.score.toFixed(1)+" pts</span></div>";}).join("");
+ var bands=[["High",s.high,"#d64541"],["Medium",s.med,"#e8a51c"],["Low",s.pairs.length-s.high-s.med,"#1d9d63"]];
+ var bandRows=bands.map(function(b){
+  return '<div class="bar-row"><span>'+b[0]+'</span><div class="track"><div class="fill" style="width:'+(s.pairs.length?100*b[1]/s.pairs.length:0)+'%;background:'+b[2]+'"></div></div><span class="amt">'+b[1]+" ("+(s.pairs.length?fmtPct(b[1]/s.pairs.length,0):"—")+")</span></div>";}).join("");
+ var rows=s.pairs.map(function(x){var p=x.p;
+  return "<tr><td><b>"+esc(p.id)+"</b></td><td>"+esc(p.base)+'</td><td class="num">'+x.score.toFixed(1)+'</td><td><span class="badge '+(x.band==="High"?"high":x.band==="Medium"?"med":"low")+'">'+x.band+'</span></td><td class="num">'+esc(p.wocl)+'</td><td class="num">'+esc(p.duty)+'</td><td class="num">'+esc(p.sectors)+'</td><td class="num">'+esc(p.rest)+'</td><td class="num">'+esc(p.earlies)+'</td><td class="num">'+esc(p.tz)+"</td><td>"+x.parts.map(function(pt){return esc(pt[0]);}).join(" · ")+"</td></tr>";}).join("");
+ return tabHead("Fatigue hotspots","A transparent points-based <b>screening</b> of pairings. It points you to duties worth a closer look — it is a screening aid, not a replacement for an approved FRMS or a bio-mathematical fatigue model.")
+ +'<section class="card"><h3>Screening thresholds and points</h3><p class="desc">Each factor adds points when its threshold is met; bands come from the total. Illustrative — set to your FRM policy.</p><div class="inputs-grid">'+inputs+"</div></section>"
+ +'<div class="grid2"><section class="card"><h3>Top pairings by fatigue score</h3><p class="desc">Stacked points show which factor drives each score; High starts at '+F.high+' pts.</p>'+top+"</section>"
+ +'<section class="card"><h3>Pairings by band</h3><p class="desc">Share of screened pairings in each band.</p>'+bandRows
+ +'<p class="desc" style="margin:16px 0 0">WOCL = window of circadian low (02:00–05:59). A High band means “review with the fatigue-risk team”, not “unsafe” — context the points cannot see (crew reports, actual sleep, augmentation) decides.</p></section></div>'
+ +'<section class="card"><h3>Pairings to review</h3><p class="desc">Sorted by score; “Why flagged” lists the factors that added points.</p>'
+ +'<div class="table-wrap"><table><thead><tr><th>Pairing</th><th>Base</th><th class="num">Score</th><th>Band</th><th class="num">WOCL h</th><th class="num">Duty h</th><th class="num">Sectors</th><th class="num">Rest h</th><th class="num">Earlies</th><th class="num">TZ shift</th><th>Why flagged</th></tr></thead><tbody>'+rows+"</tbody></table></div></section>";
+}
+function viewMethod(s){
+ return tabHead("Data &amp; method","What goes in, how each number is calculated, the limits of the method and how to run it on your own data.")
+ +'<section class="card"><h3>Datasets and columns</h3><p class="desc">Three tables, each with a CSV template under Data &amp; actions on the left. Source systems are examples only.</p>'
+ +'<div class="table-wrap"><table><thead><tr><th>Dataset</th><th>Columns</th><th>Typical source</th></tr></thead><tbody>'
+ +"<tr><td><b>Reserve demand</b></td><td><code>day, base, rank, duties, absence_rate, callout_rate, planned_reserves</code></td><td>Crew roster / pairing optimiser; HR absence records</td></tr>"
+ +"<tr><td><b>Crew hours</b></td><td><code>crew_id, base, rank, flight_28d, duty_7d, duty_14d, planned_flight_7d, planned_duty_7d</code></td><td>Crew tracking system</td></tr>"
+ +"<tr><td><b>Pairings</b></td><td><code>pairing_id, base, wocl_hours, duty_hours, sectors, rest_hours, earlies_in_row, tz_shift</code></td><td>Pairing optimiser / roster publication</td></tr>"
+ +"</tbody></table></div></section>"
+ +'<section class="card"><h3>Method in plain words</h3><p class="desc">Closed-form statistics and simple rules — every number can be traced.</p><ul class="method-list">'
+ +"<li><b>Reserve demand:</b> N ~ Poisson(λ), λ = duties × (absence rate + disruption call-out rate) × (1 + sickness spike).</li>"
+ +"<li><b>Coverage:</b> P(cover) = P(N ≤ planned reserves) = Poisson CDF at the planned number.</li>"
+ +"<li><b>Recommended reserves:</b> smallest R with Poisson CDF(R) ≥ coverage target.</li>"
+ +"<li><b>Expected uncovered:</b> E[max(N − R, 0)] = λ − R + Σ<sub>k≤R</sub> (R − k)·P(k).</li>"
+ +"<li><b>Cost-optimal R*:</b> minimises R × reserve-day cost + E[uncovered] × cost per uncovered position (by rank).</li>"
+ +"<li><b>Hours projection:</b> flight 28 d = 75% of last-28-day flight hours (even roll-off) + planned 7 d; duty 7 d = planned 7 d; duty 14 d = last 7 d + planned; duty 28 d = last 14 d + half of the 14 days before + planned.</li>"
+ +"<li><b>Recovery pool:</b> crew who could add one extra duty (and its flight hours) without passing any limit.</li>"
+ +"<li><b>Fatigue screen:</b> points per WOCL hour (02:00–05:59) plus fixed points for long duty, many sectors, short rest, consecutive earlies and time-zone shift; bands from the total.</li>"
+ +"</ul></section>"
+ +'<section class="card"><h3>Assumptions &amp; limitations</h3><p class="desc">Read before acting on a number.</p><ul class="method-list">'
+ +"<li>All figures are illustrative sample data for a fictional carrier — not real airline numbers.</li>"
+ +"<li>Absences are assumed independent (Poisson); real sickness can cluster, so keep a buffer on known peak days.</li>"
+ +"<li>Each base and rank is sized separately; cross-base positioning and rank substitution are not modelled.</li>"
+ +"<li>Hour limits, costs and fatigue thresholds are illustrative settings — set them to your approved FTL scheme, FRM policy and finance rates.</li>"
+ +"<li>The hours projection is checked at the end of next week; peaks inside the week are not tested.</li>"
+ +"<li>The fatigue score is a screening aid, not a replacement for an approved FRMS or bio-mathematical model.</li>"
+ +"</ul></section>"
+ +'<section class="card"><h3>Use it with your own data in four steps</h3><p class="desc">Everything stays in this browser; nothing is uploaded.</p><ol class="steps">'
+ +"<li><b>Download the CSV template</b> — pick a dataset under Data &amp; actions and click <i>CSV template</i>.</li>"
+ +"<li><b>Fill it from your systems</b> — e.g. the crew roster / pairing optimiser for duties and pairings, the crew tracking system for rolling hours, HR absence records for rates.</li>"
+ +"<li><b>Import CSV</b> — repeat for duties, crew and pairings; columns are matched by header name.</li>"
+ +"<li><b>Save scenario</b> — set targets, costs and limits, then save the scenario file to reload or share it later.</li>"
+ +"</ol></section>";
+}
+function render(){
+ var s=summary();
+ renderNav();renderChrome(s);
+ var views={overview:viewOverview,reserve:viewReserve,heat:viewHeat,headroom:viewHeadroom,fatigue:viewFatigue,method:viewMethod};
+ $("panel").innerHTML=views[state.tab](s);
+ bindPanelInputs();
+}
+function bindPanelInputs(){
+ Array.prototype.forEach.call(document.querySelectorAll("[data-cost]"),function(inp){
+  inp.addEventListener("change",function(){var p=inp.getAttribute("data-cost").split(":");
+   state.costs[p[0]][p[1]]=Math.max(0,+inp.value||0);render();});});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-limit]"),function(inp){
+  inp.addEventListener("change",function(){state.limits[inp.getAttribute("data-limit")]=Math.max(1,+inp.value||1);render();});});
+ Array.prototype.forEach.call(document.querySelectorAll("[data-fatigue]"),function(inp){
+  inp.addEventListener("change",function(){state.fatigue[inp.getAttribute("data-fatigue")]=Math.max(0,+inp.value||0);render();});});
+}
+/* ================= data actions ================= */
+function toast(msg){$("toast").textContent=msg;}
+function download(name,text,type){
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([text],{type:type||"text/csv"}));
+ a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+}
+var SCHEMAS={
+ reserve:{file:"reserve_demand_template.csv",head:"day,base,rank,duties,absence_rate,callout_rate,planned_reserves",
+  sample:function(){return state.reserve.slice(0,12).map(function(r){return [r.day,r.base,r.rank,r.duties,r.absenceRate,r.calloutRate,r.planned].join(",");});}},
+ crew:{file:"crew_hours_template.csv",head:"crew_id,base,rank,flight_28d,duty_7d,duty_14d,planned_flight_7d,planned_duty_7d",
+  sample:function(){return state.crew.slice(0,10).map(function(c){return [c.id,c.base,c.rank,c.flight28,c.duty7,c.duty14,c.plannedFlight7,c.plannedDuty7].join(",");});}},
+ pairings:{file:"pairings_template.csv",head:"pairing_id,base,wocl_hours,duty_hours,sectors,rest_hours,earlies_in_row,tz_shift",
+  sample:function(){return state.pairings.slice(0,10).map(function(p){return [p.id,p.base,p.wocl,p.duty,p.sectors,p.rest,p.earlies,p.tz].join(",");});}}
+};
+function parseCsv(text){
+ var lines=text.trim().split(/\r?\n/).filter(function(l){return l.trim();});
+ if(lines.length<2)return null;
+ var head=lines[0].split(",").map(function(h){return h.trim().toLowerCase();});
+ return lines.slice(1).map(function(l){var v=l.split(",").map(function(x){return x.trim();}),o={};
+  head.forEach(function(h,i){o[h]=v[i];});return o;});
+}
+function importCsv(kind,text){
+ var rows=parseCsv(text);if(!rows||!rows.length)throw new Error("No data rows found.");
+ if(kind==="reserve"){
+  state.reserve=rows.map(function(r){return{day:Math.min(13,Math.max(0,parseInt(r.day,10)||0)),base:r.base||"DOH",rank:r.rank||"Cabin Crew",
+   duties:+r.duties||0,absenceRate:+r.absence_rate||0,calloutRate:+r.callout_rate||0,planned:parseInt(r.planned_reserves,10)||0};});
+ }else if(kind==="crew"){
+  state.crew=rows.map(function(r){return{id:r.crew_id||"C-?",base:r.base||"DOH",rank:r.rank||"Cabin Crew",
+   flight28:+r.flight_28d||0,duty7:+r.duty_7d||0,duty14:+r.duty_14d||0,plannedFlight7:+r.planned_flight_7d||0,plannedDuty7:+r.planned_duty_7d||0};});
+ }else{
+  state.pairings=rows.map(function(r){return{id:r.pairing_id||"P-?",base:r.base||"DOH",wocl:+r.wocl_hours||0,duty:+r.duty_hours||0,
+   sectors:+r.sectors||0,rest:+r.rest_hours||0,earlies:+r.earlies_in_row||0,tz:+r.tz_shift||0};});
+ }
+ refreshFilterOptions();
+}
+function refreshFilterOptions(){
+ var bases=["All"].concat(Array.from(new Set(state.reserve.map(function(r){return r.base;}).concat(state.crew.map(function(c){return c.base;})))));
+ var ranks=["All"].concat(Array.from(new Set(state.reserve.map(function(r){return r.rank;}).concat(state.crew.map(function(c){return c.rank;})))));
+ if(bases.indexOf(state.base)<0)state.base="All";
+ if(ranks.indexOf(state.rank)<0)state.rank="All";
+ $("baseSel").innerHTML=bases.map(function(b){return '<option value="'+esc(b)+'"'+(b===state.base?" selected":"")+">"+(b==="All"?"All bases":esc(b))+"</option>";}).join("");
+ $("rankSel").innerHTML=ranks.map(function(r){return '<option value="'+esc(r)+'"'+(r===state.rank?" selected":"")+">"+(r==="All"?"All ranks":esc(r))+"</option>";}).join("");
+ RANKS.forEach(function(r){if(!state.costs[r])state.costs[r]={day:500,uncovered:9000};});
+ ranks.slice(1).forEach(function(r){if(!state.costs[r])state.costs[r]={day:500,uncovered:9000};});
+}
+var pendingFile=null;
+function init(){
+ refreshFilterOptions();
+ $("baseSel").addEventListener("change",function(){state.base=this.value;render();});
+ $("rankSel").addEventListener("change",function(){state.rank=this.value;render();});
+ $("targetRange").addEventListener("input",function(){state.target=+this.value/100;$("targetVal").textContent=this.value+"%";render();});
+ $("spikeRange").addEventListener("input",function(){state.spike=+this.value/100;$("spikeVal").textContent=this.value+"%";render();});
+ $("workActions").addEventListener("click",function(){state.tab="overview";render();$("workspace").scrollIntoView({behavior:"smooth"});});
+ $("actionsBtn").addEventListener("click",function(){state.tab="overview";render();$("workspace").scrollIntoView({behavior:"smooth"});});
+ $("exploreBtn").addEventListener("click",function(){$("workspace").scrollIntoView({behavior:"smooth"});});
+ $("tplBtn").addEventListener("click",function(){var k=$("datasetSel").value,sc=SCHEMAS[k];
+  download(sc.file,sc.head+"\n"+sc.sample().join("\n")+"\n");toast("Template downloaded — replace the sample rows with your data, then Import CSV.");});
+ $("importBtn").addEventListener("click",function(){pendingFile="csv:"+$("datasetSel").value;$("fileInput").click();});
+ $("loadBtn").addEventListener("click",function(){pendingFile="scenario";$("fileInput").click();});
+ $("saveBtn").addEventListener("click",function(){
+  download("crew_reserve_scenario.json",JSON.stringify({base:state.base,rank:state.rank,target:state.target,spike:state.spike,
+   reserve:state.reserve,crew:state.crew,pairings:state.pairings,costs:state.costs,limits:state.limits,fatigue:state.fatigue},null,1),"application/json");
+  toast("Scenario saved as a JSON file — Load scenario brings it back.");});
+ $("summaryBtn").addEventListener("click",function(){
+  var s=summary();
+  var lines=["metric,value","avg_cover_pct,"+(s.avgCover*100).toFixed(1),"cells_under_target,"+s.under,
+   "reserve_days_short,"+s.shortDays,"excess_reserve_days,"+s.excessDays,"expected_uncovered,"+s.uncovered.toFixed(1),
+   "planned_total_cost,"+Math.round(s.costPlanned),"at_target_total_cost,"+Math.round(s.costNeed),
+   "cost_optimal_total,"+Math.round(s.costOpt),"crew_at_or_over_limit,"+s.over,"recovery_pool,"+s.pool,
+   "high_fatigue_pairings,"+s.high];
+  download("crew_reserve_summary.csv",lines.join("\n")+"\n");toast("Summary CSV downloaded.");});
+ $("resetBtn").addEventListener("click",function(){
+  state.reserve=sampleReserve();state.crew=sampleCrew();state.pairings=samplePairings();
+  state.base="All";state.rank="All";state.target=0.95;state.spike=0.05;
+  $("targetRange").value=95;$("targetVal").textContent="95%";$("spikeRange").value=5;$("spikeVal").textContent="5%";
+  refreshFilterOptions();render();toast("Sample data restored.");});
+ $("fileInput").addEventListener("change",function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+   try{
+    if(pendingFile==="scenario"){
+     var o=JSON.parse(reader.result);
+     ["base","rank","target","spike","reserve","crew","pairings","costs","limits","fatigue"].forEach(function(k){if(o[k]!==undefined)state[k]=o[k];});
+     $("targetRange").value=Math.round(state.target*100);$("targetVal").textContent=Math.round(state.target*100)+"%";
+     $("spikeRange").value=Math.round(state.spike*100);$("spikeVal").textContent=Math.round(state.spike*100)+"%";
+     refreshFilterOptions();render();toast("Scenario loaded from "+f.name+".");
+    }else{
+     var kind=pendingFile.split(":")[1];importCsv(kind,reader.result);render();
+     toast("Imported "+f.name+" — model updated.");
+    }
+   }catch(e){toast("Could not read that file: "+e.message);}
+  };
+  reader.readAsText(f);
+ });
+ render();
+}
+init();
+</script>
+</body>
+</html>
